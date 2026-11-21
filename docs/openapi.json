@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Módulo de Notificaciones - Marketplace (Equipo 3)",
+    "version": "2.0.0",
+    "description": "API del servicio de notificaciones. Los endpoints de usuario requieren un access_token de Supabase Auth (Bearer); POST /api/notificaciones requiere una credencial de servicio a servicio (X-Service-Token)."
+  },
+  "servers": [
+    { "url": "https://<nombre-del-servicio>.onrender.com/api", "description": "Producción (reemplazar por la URL real al desplegar)" },
+    { "url": "http://localhost:3000/api", "description": "Local" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "Supabase JWT" },
+      "servicioAServicio": { "type": "apiKey", "in": "header", "name": "X-Service-Token" }
+    },
+    "schemas": {
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "usuarioId": { "type": "string" },
+          "tipo": { "type": "string", "enum": ["PAGO_APROBADO", "PAGO_RECHAZADO", "PAGO_PENDIENTE", "CAMBIO_ESTADO_PEDIDO", "NUEVO_PEDIDO", "PAGO_ACREDITADO", "CANCELACION_REEMBOLSO", "RECLAMO_CANCELACION", "RECORDATORIO_DESPACHO", "ALERTA_PASARELA"] },
+          "mensaje": { "type": "string" },
+          "ordenId": { "type": "string", "nullable": true },
+          "origen": { "type": "string", "enum": ["PAGOS", "ORDENES", "ENVIOS", "SEGUIMIENTO", "CONTABILIDAD", "SISTEMA"], "nullable": true },
+          "leida": { "type": "boolean" },
+          "eliminada": { "type": "boolean" },
+          "eventoId": { "type": "string", "nullable": true },
+          "fecha": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } }
+      }
+    }
+  },
+  "paths": {
+    "/notificaciones": {
+      "post": {
+        "summary": "Crear notificación (solo módulos productores)",
+        "security": [{ "servicioAServicio": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["usuarioId", "tipo", "mensaje", "origen"],
+                "properties": {
+                  "usuarioId": { "type": "string" },
+                  "tipo": { "type": "string" },
+                  "mensaje": { "type": "string" },
+                  "ordenId": { "type": "string" },
+                  "origen": { "type": "string" },
+                  "eventoId": { "type": "string", "description": "Id del evento de origen, para idempotencia ante reintentos" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Creada (o ya existente, si el eventoId se repite)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Notificacion" } } } },
+          "400": { "description": "Datos inválidos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "Falta o es inválida la credencial de servicio" },
+          "403": { "description": "Credencial de servicio no autorizada para ese origen" }
+        }
+      },
+      "get": {
+        "summary": "Listar notificaciones del usuario autenticado (o de otro usuario, si quien llama es Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "usuarioId", "in": "query", "schema": { "type": "string" }, "description": "Solo tiene efecto si quien llama tiene rol Admin" },
+          { "name": "limite", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 200 } },
+          { "name": "historial", "in": "query", "schema": { "type": "string", "enum": ["30dias"] } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de notificaciones", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Notificacion" } } } } },
+          "401": { "description": "Token inválido o ausente" }
+        }
+      },
+      "delete": {
+        "summary": "Archivar (RF-24) las notificaciones propias",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "soloLeidas", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": {
+          "200": { "description": "Cantidad archivada" },
+          "401": { "description": "Token inválido o ausente" }
+        }
+      }
+    },
+    "/notificaciones/{id}/leer": {
+      "patch": {
+        "summary": "Marcar una notificación propia como leída",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Notificación actualizada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Notificacion" } } } },
+          "403": { "description": "No es dueño de la notificación" },
+          "404": { "description": "No existe" }
+        }
+      }
+    },
+    "/notificaciones/marcar-todas": {
+      "put": {
+        "summary": "Marcar todas las notificaciones propias como leídas",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Cantidad actualizada" } }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Estado del servicio",
+        "responses": { "200": { "description": "ok" } }
+      }
+    }
+  }
+}

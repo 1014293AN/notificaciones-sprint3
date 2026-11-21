@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace Nexus · Centro de Notificaciones</title>
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.7);
+      --card-bg: rgba(51, 65, 85, 0.5);
+      --card-hover: rgba(51, 65, 85, 0.8);
+      --accent-blue: #38bdf8;
+      --accent-purple: #818cf8;
+      --accent-pink: #f43f5e;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #090d16;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.12) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    /* Header & Navigation Bar */
+    .navbar {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand i {
+      font-size: 1.4rem;
+      color: var(--accent-blue);
+      -webkit-text-fill-color: initial;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Notification Bell Dropdown Button */
+    .bell-btn {
+      position: relative;
+      background: var(--panel-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+    }
+
+    .bell-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: linear-gradient(135deg, var(--accent-pink), #e11d48);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1000px;
+      margin: 32px auto 0;
+      padding: 0 20px;
+    }
+
+    .hero-title {
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .hero-title h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* Control Panel (Glassmorphism) */
+    .control-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .user-selector label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .user-selector input {
+      background: transparent;
+      border: none;
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 1rem;
+      width: 45px;
+      outline: none;
+      text-align: center;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Custom Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* Tab Filters */
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* Notification Cards */
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notif-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .notif-card:hover {
+      background: var(--card-hover);
+      transform: translateX(4px);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .notif-card.unread {
+      background: rgba(30, 41, 59, 0.95);
+      border-left: 4px solid var(--accent-blue);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .notif-card.unread::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .notif-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .notif-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .notif-card.unread .notif-icon {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+    }
+
+    .notif-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .notif-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .notif-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tag-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-purple);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .mark-read-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-blue);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .mark-read-btn:hover {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .read-status {
+      color: var(--accent-green);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* Simulation modal menu */
+    .dropdown-menu {
+      position: absolute;
+      top: 55px;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      width: 220px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 200;
+    }
+
+    .dropdown-menu.show { display: flex; }
+
+    .dropdown-item {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <div class="brand">
+      <i class="fa-solid fa-bolt-lightning"></i>
+      <span>NEXUS MARKETPLACE</span>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Bell Notification Button -->
+      <div style="position: relative;">
+        <button class="bell-btn" title="Centro de Notificaciones" onclick="toggleDropdown()">
+          <i class="fa-regular fa-bell"></i>
+          <span id="badgeNoLeidas" class="badge-count" style="display:none;">0</span>
+        </button>
+        <div id="dropMenu" class="dropdown-menu">
+          <button class="dropdown-item" onclick="simularEvento('PAGO_APROBADO')"><i class="fa-solid fa-circle-check" style="color:var(--accent-green)"></i> Pago Aprobado</button>
+          <button class="dropdown-item" onclick="simularEvento('PAGO_RECHAZADO')"><i class="fa-solid fa-circle-xmark" style="color:var(--accent-pink)"></i> Pago Rechazado</button>
+          <button class="dropdown-item" onclick="simularEvento('DESPACHO')"><i class="fa-solid fa-truck-fast" style="color:var(--accent-blue)"></i> Envio Despachado</button>
+          <button class="dropdown-item" onclick="simularEvento('VENDEDOR')"><i class="fa-solid fa-store" style="color:var(--accent-amber)"></i> Aviso Vendedor</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <div class="hero-title">
+      <div>
+        <h1>Módulo de Notificaciones</h1>
+        <p>Arquitectura Limpia · Sprint 2 · Equipo 3</p>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" onclick="borrarNotificaciones(true)" style="background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.3); color: #f43f5e;">
+  <i class="fa-solid fa-trash-can"></i> Borrar leídas
+</button>
+<button class="btn btn-secondary" onclick="borrarNotificaciones(false)" style="background: rgba(244,63,94,0.25); border-color: #f43f5e; color: white;">
+  <i class="fa-solid fa-bomb"></i> Borrar todas
+</button>
+
+
+    <!-- Controls Panel -->
+    <div class="control-panel">
+      <div class="user-selector">
+        <i class="fa-solid fa-user-gear" style="color: var(--accent-blue)"></i>
+        <label for="usuario">USUARIO ID:</label>
+        <input id="usuario" value="1" onchange="cargar()">
+      </div>
+
+      <div class="action-group">
+        <button class="btn" onclick="simularEvento('DESPACHO')">
+          <i class="fa-solid fa-plus"></i> Simular Evento
+        </button>
+        <button class="btn btn-secondary" onclick="marcarTodasLeidas()">
+          <i class="fa-solid fa-check-double"></i> Marcar todas leídas
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button id="btnTodas" class="tab-btn active" onclick="cambiarFiltro('todas')">
+        <i class="fa-solid fa-inbox"></i> Todas las Notificaciones
+      </button>
+      <button id="btn30Dias" class="tab-btn" onclick="cambiarFiltro('30dias')">
+        <i class="fa-regular fa-calendar-days"></i> Historial (30 días)
+      </button>
+    </div>
+
+    <!-- Notification Feed -->
+    <div id="lista" class="notif-list">
+      <div class="empty-state">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Cargando notificaciones...</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+let contadorPrueba = 101;
+let filtroActual = 'todas';
+const usuario = () => document.getElementById('usuario').value || '1';
+
+function toggleDropdown() {
+  const menu = document.getElementById('dropMenu');
+  menu.classList.toggle('show');
+}
+
+async function borrarNotificaciones(soloLeidas) {
+  if (!confirm(`¿Estás seguro de que deseas eliminar las notificaciones ${soloLeidas ? 'leídas' : 'de todo el historial'}?`)) return;
+  await fetch(`/api/notificaciones?usuarioId=${usuario()}&soloLeidas=${soloLeidas}`, {
+    method: 'DELETE'
+  });
+  cargar();
+}
+
+window.onclick = function(event) {
+  if (!event.target.closest('.bell-btn') && !event.target.closest('.dropdown-menu')) {
+    const menu = document.getElementById('dropMenu');
+    if (menu) menu.classList.remove('show');
+  }
+}
+
+function cambiarFiltro(tipo) {
+  filtroActual = tipo;
+  document.getElementById('btnTodas').classList.toggle('active', tipo === 'todas');
+  document.getElementById('btn30Dias').classList.toggle('active', tipo === '30dias');
+  cargar();
+}
+
+function obtenerIconoTipo(tipo) {
+  if (tipo && tipo.includes('PAGO_APROBADO')) return '<i class="fa-solid fa-receipt" style="color:var(--accent-green)"></i>';
+  if (tipo && tipo.includes('PAGO_RECHAZADO')) return '<i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-pink)"></i>';
+  if (tipo && tipo.includes('VENDEDOR')) return '<i class="fa-solid fa-shop" style="color:var(--accent-amber)"></i>';
+  return '<i class="fa-solid fa-box-open"></i>';
+}
+
+async function cargar() {
+  let url = '/api/notificaciones?usuarioId=' + encodeURIComponent(usuario());
+  if (filtroActual === '30dias') {
+    url += '&historial=30dias';
+  }
+
+  try {
+    const res = await fetch(url);
+    const notificaciones = await res.json();
+    
+    const contenedor = document.getElementById('lista');
+    const badge = document.getElementById('badgeNoLeidas');
+    
+    if (!Array.isArray(notificaciones) || notificaciones.length === 0) {
+      contenedor.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-regular fa-bell-slash"></i>
+          <p>No tienes notificaciones en este filtro.</p>
+        </div>
+      `;
+      badge.style.display = 'none';
+      return;
+    }
+
+    const noLeidas = notificaciones.filter(n => !n.leida).length;
+    if (noLeidas > 0) {
+      badge.textContent = noLeidas;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    contenedor.innerHTML = notificaciones.map(n => `
+      <div class="notif-card ${n.leida ? '' : 'unread'}">
+        <div class="notif-left">
+          <div class="notif-icon">
+            ${obtenerIconoTipo(n.tipo)}
+          </div>
+          <div class="notif-content">
+            <span class="notif-title">${n.mensaje}</span>
+            <div class="notif-meta">
+              <span class="tag-badge">${n.tipo || 'PEDIDO'}</span>
+              <span>·</span>
+              <span>${n.origen ? n.origen : 'SISTEMA'}</span>
+              <span>·</span>
+              <span><i class="fa-regular fa-clock"></i> ${new Date(n.fecha).toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          ${!n.leida 
+            ? `<button class="mark-read-btn" onclick="marcarLeida(${n.id})"><i class="fa-solid fa-check"></i> Marcar leída</button>` 
+            : '<span class="read-status"><i class="fa-solid fa-circle-check"></i> Leída</span>'
+          }
+        </div>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Error cargando notificaciones:', error);
+  }
+}
+
+async function simularEvento(categoria) {
+  const orden = contadorPrueba++;
+  let payload = {
+    usuarioId: usuario(),
+    tipo: 'CAMBIO_ESTADO_PEDIDO',
+    origen: 'ENVIOS',
+    ordenId: orden,
+    mensaje: `Tu pedido #${orden} ha sido despachado con éxito.`
+  };
+
+  if (categoria === 'PAGO_APROBADO') {
+    payload = { usuarioId: usuario(), tipo: 'PAGO_APROBADO', origen: 'PAGOS', mensaje: `Pago de $${orden * 1500} aprobado para la orden #${orden}.` };
+  } else if (categoria === 'PAGO_RECHAZADO') {
+    payload = { usuarioId: usuario(), tipo: 'PAGO_RECHAZADO', origen: 'PAGOS', mensaje: `Pago rechazar en la orden #${orden}. Verifica tu tarjeta.` };
+  } else if (categoria === 'VENDEDOR') {
+    payload = { usuarioId: usuario(), tipo: 'AVISO_VENDEDOR', origen: 'ORDENES', mensaje: `¡Nueva venta! Tienes un pedido #${orden} pendiente por empacar.` };
+  }
+
+  await fetch('/api/notificaciones', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  
+  const menu = document.getElementById('dropMenu');
+  if (menu) menu.classList.remove('show');
+  cargar();
+}
+
+async function marcarLeida(id) {
+  await fetch(`/api/notificaciones/${id}/leer`, { method: 'PATCH' });
+  cargar();
+}
+
+async function marcarTodasLeidas() {
+  await fetch('/api/notificaciones/marcar-todas', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usuarioId: usuario() })
+  });
+  cargar();
+}
+
+cargar();
+setInterval(cargar, 5000);
+</script>
+</body>
+</html>

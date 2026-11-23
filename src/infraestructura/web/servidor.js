@@ -12,10 +12,12 @@ const { requerirCredencialDeServicio } = require('../seguridad/autorizacionServi
 function responderError(res, e) {
   if (e.esNoEncontrado) return res.status(404).json({ error: e.message });
   if (e.esProhibido) return res.status(403).json({ error: e.message });
-  if (e.causaSupabase) return res.status(500).json({ error: 'Error interno al acceder a la base de datos' });
-  // Errores de validación de dominio (Notificacion.js, casos de uso con
-  // "obligatorio") son Error planos sin marca especial: siguen siendo 400,
-  // como ya hacía el servidor original.
+  if (e.causaSupabase) {
+    // El detalle no se manda al cliente (podría filtrar info interna), pero
+    // sí queda en el log del servidor para poder depurar.
+    console.error('Error de Supabase:', e.message, e.causaSupabase);
+    return res.status(500).json({ error: 'Error interno al acceder a la base de datos' });
+  }
   return res.status(400).json({ error: e.message });
 }
 

@@ -6,7 +6,7 @@
     "description": "API del servicio de notificaciones. Los endpoints de usuario requieren un access_token de Supabase Auth (Bearer); POST /api/notificaciones requiere una credencial de servicio a servicio (X-Service-Token)."
   },
   "servers": [
-    { "url": "https://<nombre-del-servicio>.onrender.com/api", "description": "Producción (reemplazar por la URL real al desplegar)" },
+    { "url": "https://notificaciones-sprint3.onrender.com/api", "description": "Producción - Render" },
     { "url": "http://localhost:3000/api", "description": "Local" }
   ],
   "components": {
